@@ -1,282 +1,93 @@
-# JavaFX Library Management System
+# Library Management System (JavaFX + MySQL)
 
-A desktop library management application developed in **Java**, featuring a **JavaFX** graphical user interface and **MySQL** database integration. The project demonstrates object-oriented programming principles, database connectivity, and desktop application development using Java technologies.
+A Java desktop application for keeping track of borrowed library books. It has a JavaFX interface defined in FXML and stores its data in a MySQL database through JDBC.
 
-## Table of Contents
+This is a **secondary school (high school) project**, published as it was written, and one of my first applications with a graphical interface and a database. The known issues are listed below instead of being hidden.
 
-- [Overview](#overview)
-- [Features](#features)
-- [Technology Stack](#technology-stack)
-- [Architecture](#architecture)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Database Setup](#database-setup)
-- [Running the Application](#running-the-application)
-- [Project Structure](#project-structure)
-- [Future Enhancements](#future-enhancements)
-- [Learning Outcomes](#learning-outcomes)
-- [License](#license)
+![Application window](images/app.png)
 
----
+## What it does
 
-# Overview
+The application has one window, "ČLANSKA KARTA" (member card). Each record is one card entry: the member (first name, last name, address), the book (title, author), the date it was borrowed and returned, and the ID of the library it belongs to.
 
-The JavaFX Library Management System is a desktop application designed to demonstrate the integration of a graphical user interface, relational database management, and object-oriented software design.
+- **Dodaj** (add) inserts a new card entry.
+- **Izmijeni** (edit) updates an entry.
+- **Izbriši** (delete) removes an entry.
+- A table lists all entries and refreshes after every change.
 
-The application serves as a foundation for managing a library system and can be extended with additional functionality such as:
+To edit or delete an entry, type its card ID into the form; clicking a table row does not fill in the form.
 
-- Book management
-- User management
-- Borrowing and return tracking
-- Authentication and authorization
-- Reporting and analytics
-
-This project was developed as part of academic coursework and showcases core software engineering concepts including UI development, database integration, and maintainable application architecture.
-
----
-
-# Features
-
-## JavaFX User Interface
-
-- User-friendly graphical interface built with JavaFX
-- FXML-based layout structure
-- Controller-driven event handling
-- Separation of View, Controller, and Model layers
-
-## Database Integration
-
-- MySQL database connectivity through JDBC
-- Centralized database connection management
-- Foundation for CRUD operations
-- Structured relational data storage
-
-## Modular Architecture
-
-- Organized source code structure
-- Separation of concerns across application layers
-- Maintainable and extensible codebase
-- Suitable for future migration to Maven or Gradle
-
-## Desktop Application Development
-
-- Native Java desktop application
-- Cross-platform compatibility
-- Lightweight deployment model
-- Easy integration with external databases
-
----
-
-# Technology Stack
+## Technology
 
 | Technology | Purpose |
-|------------|---------|
-| Java 8+ | Core programming language |
-| JavaFX | Desktop graphical user interface |
-| FXML | UI layout definition |
-| MySQL | Relational database |
-| JDBC | Database connectivity |
-| NetBeans | Development environment |
-| Apache Ant | Build automation |
-| mysql-connector-j | MySQL JDBC driver |
+|---|---|
+| Java 8 | Language (project is set to source/target 1.8) |
+| JavaFX + FXML | Desktop user interface |
+| MySQL | Database |
+| JDBC (`mysql-connector-j` 8.0.31) | Database connection |
+| NetBeans + Apache Ant | IDE and build |
 
----
+## Database
 
-# Architecture
+Two tables, created by [`database/database.sql`](biblioteka-project/database/database.sql):
 
-The application follows a layered architecture that separates user interface logic from business and data access functionality.
+| Table | Columns |
+|---|---|
+| `biblioteka` | `id_biblioteka` (PK), `naziv`, `adresa`, `telefon` |
+| `kartica` | `id_kartica` (PK), `ime`, `prezime`, `adresa`, `datumd`, `datumv`, `naziv`, `pisac`, `id_biblioteka` (FK to `biblioteka`) |
 
-## Core Components
+The application reads and writes `kartica` only. Libraries are added directly in the database, and a library must exist before a card can reference it. Dates are stored as plain text.
 
-### User Interface Layer
-
-- JavaFX Views
-- FXML Layout Files
-- Event-driven interactions
-
-### Controller Layer
-
-- Handles user actions
-- Manages communication between UI and application logic
-- Updates views and processes input
-
-### Data Layer
-
-- MySQL database integration
-- JDBC connectivity
-- Centralized database connection management
-
----
-
-# Prerequisites
-
-Before running the project, ensure the following software is installed:
-
-- Java JDK 8 or newer
-- JavaFX SDK (if not bundled with your JDK)
-- MySQL Server
-- NetBeans IDE (recommended)
-
-Verify installations:
-
-```bash
-java -version
-mysql --version
-```
-
----
-
-# Installation
-
-## Clone the Repository
-
-```bash
-git clone <repository-url>
-cd biblioteka-project
-```
-
-## Open the Project
-
-Import the project into NetBeans:
-
-```text
-File → Open Project
-```
-
-Select the project root directory.
-
----
-
-# Database Setup
-
-## Create the Database
-
-```sql
-CREATE DATABASE biblioteka;
-```
-
-## Import the SQL Script
-
-Import the provided database script:
-
-```text
-database/database.sql
-```
-
-Using MySQL command line:
-
-```bash
-mysql -u root -p biblioteka < database/database.sql
-```
-
----
-
-## Configure Database Connection
-
-Open:
-
-```text
-src/biblioteka1/veza.java
-```
-
-Update your local database credentials:
-
-```java
-String url = "jdbc:mysql://localhost:3306/biblioteka";
-String user = "root";
-String pass = "password";
-```
-
----
-
-# Running the Application
-
-## Build the Project
-
-Within NetBeans:
-
-```text
-Run → Clean and Build Project
-```
-
-## Launch the Application
-
-```text
-Run → Run Project
-```
-
-Alternatively, execute the generated JAR file located in:
-
-```text
-dist/
-```
-
-if the build process creates one.
-
----
-
-# Project Structure
+## Project Structure
 
 ```text
 biblioteka-project/
-│
+├── database/database.sql         # Schema and sample data
+├── src/biblioteka1/
+│   ├── Biblioteka1.java          # Application entry point
+│   ├── FXMLDocument.fxml         # Window layout
+│   ├── FXMLDocumentController.java  # Button handlers (add, edit, delete)
+│   ├── kartica.java              # Model: one card entry
+│   └── veza.java                 # Database connection and queries
+├── nbproject/                    # NetBeans project files
 ├── build.xml
-├── manifest.mf
-├── .gitignore
-├── README.md
-│
-├── nbproject/
-│   ├── project.properties
-│   ├── project.xml
-│   ├── genfiles.properties
-│   ├── jfx-impl.xml
-│   └── configs/
-│
-├── src/
-│   └── biblioteka1/
-│       ├── Biblioteka1.java
-│       ├── FXMLDocument.fxml
-│       ├── FXMLDocumentController.java
-│       ├── kartica.java
-│       └── veza.java
-│
-└── database/
-    └── database.sql
+└── manifest.mf
 ```
 
----
+## How to Run
 
-# Future Enhancements
+**Requirements:** JDK 8 with JavaFX (for example Oracle JDK 8 or a JavaFX-bundled build), MySQL Server, NetBeans, and the MySQL Connector/J 8.0.31 jar.
 
-Potential improvements for future development include:
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/exuaaq/library-management.git
+   cd library-management/biblioteka-project
+   ```
+2. Create the database and sample data:
+   ```bash
+   mysql -u root -p < database/database.sql
+   ```
+3. Check the connection settings in `src/biblioteka1/veza.java`. By default it connects to `jdbc:mysql://localhost:3306/biblioteka` as user `root` with an empty password; change them to match your server.
+4. Open the project in NetBeans (*File → Open Project*). `nbproject/project.properties` expects the driver at `C:\Program Files (x86)\MySQL\Connector J 8.0\mysql-connector-j-8.0.31.jar`. If yours is elsewhere, remove the missing library and add the jar under *Libraries → Add JAR/Folder*.
+5. Run the project (*Run → Run Project*).
 
-- Full CRUD functionality for books
-- Member management system
-- Borrowing and return tracking
-- User authentication and authorization
-- Search and filtering capabilities
-- Reporting and analytics dashboards
-- Migration to Maven or Gradle
-- Modernized JavaFX styling with CSS
-- Enhanced exception handling and validation
+## Known Limitations
 
----
+This was written while learning, and it shows in a few places:
 
-# Learning Outcomes
+- SQL statements for add, edit and delete are built by concatenating the text fields, so the application is vulnerable to SQL injection. They should be rewritten with parameterized queries.
+- Edit updates every card of the same library as well as the card with the given ID, because of the `OR` in its `WHERE` condition.
+- No login, search, or validation of input; dates are free text.
+- Errors from the database are shown in Swing dialog boxes or printed to the console.
+- The driver path in `project.properties` is specific to a Windows installation.
 
-This project demonstrates practical experience with:
+## Possible Improvements
 
-- Object-Oriented Programming (OOP)
-- Java Desktop Application Development
-- JavaFX and FXML
-- MySQL Database Design
-- JDBC Integration
-- MVC-Based Application Structure
-- Software Architecture Fundamentals
-- Build Automation with Apache Ant
+If I came back to this project, I would start with:
 
----
-
-# License
-
-This project was developed for educational purposes as part of academic coursework and is intended for learning and demonstration use.
+- Parameterized queries and a corrected edit condition
+- Fill the form when a table row is selected
+- Manage libraries from the application
+- Real date fields and input validation
+- Search and filtering
+- Maven or Gradle build instead of the NetBeans Ant project

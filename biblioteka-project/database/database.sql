@@ -1,59 +1,38 @@
-create database biblioteka
+-- Library management: database schema and sample data (MySQL)
+-- Usage:  mysql -u root -p < database/database.sql
 
+CREATE DATABASE IF NOT EXISTS biblioteka;
+USE biblioteka;
 
-/////////////////////////////////////////////////////////////////////////
-
-create table biblioteka(
-    id_biblioteka int(30) not null,
-    naziv varchar(30),
-    adresa varchar(30),
-    telefon varchar(30),
+-- Libraries
+CREATE TABLE IF NOT EXISTS biblioteka (
+    id_biblioteka INT NOT NULL,
+    naziv         VARCHAR(30),
+    adresa        VARCHAR(30),
+    telefon       VARCHAR(30),
     PRIMARY KEY (id_biblioteka)
-       );
+);
 
-
-create table kartica(
-    id_kartica int(30) not null,
-    ime varchar(30),
-    prezime varchar(30),
-    adresa varchar(30),
-    datumd varchar(30),
-    datumv varchar(30),
-    naziv varchar(30),
-    pisac varchar(30),
-    id_biblioteka int(30) not null,
+-- Member cards: one row per borrowed book (member, book, dates, library)
+CREATE TABLE IF NOT EXISTS kartica (
+    id_kartica    INT NOT NULL,
+    ime           VARCHAR(30),
+    prezime       VARCHAR(30),
+    adresa        VARCHAR(30),
+    datumd        VARCHAR(30),   -- date borrowed (free text, e.g. 24/7/2025)
+    datumv        VARCHAR(30),   -- date returned (free text)
+    naziv         VARCHAR(30),   -- book title
+    pisac         VARCHAR(30),   -- book author
+    id_biblioteka INT NOT NULL,
     PRIMARY KEY (id_kartica),
-    FOREIGN KEY (id_biblioteka) REFERENCES biblioteka(id_biblioteka)
-    
-    
-    );
+    FOREIGN KEY (id_biblioteka) REFERENCES biblioteka (id_biblioteka)
+);
 
+-- Sample data (a library must exist before cards can reference it)
+INSERT INTO biblioteka (id_biblioteka, naziv, adresa, telefon) VALUES
+    (1, 'Gradska biblioteka', 'Glavna 1', '032123456'),
+    (2, 'Univerzitetska biblioteka', 'Fakultetska 5', '032654321');
 
-
-SELECT b.naziv, b.adresa, b.telefon, k.id_kartica, k.ime,k.prezime, k.adresa, k.datumd, k.datumv, k.naziv, k.pisac
-FROM `biblioteka`.`id_biblioteka` b INNER JOIN kartica k ON  b.id_biblioteka=k.id_biblioteka
-
-
-UPDATE biblioteka
-SET b.naziv = 'Hadzim', b.adresa='Buzim', b.telefon='303030', k.id_kartica='1', k.ime='Hamid',k.prezime='Kdsfdsc', k.adresa='Visoko', k.datumd='24/7/2003', k.datumv='22/11/2022', k.naziv='Bruh', k.pisac='Eldar Alic' 
-FROM biblioteka b
-INNER JOIN kartica k 
-       ON b.id_biblioteka=k.id_biblioteka
-WHERE b.id_biblioteka = '1' AND k.id_biblioteka='1'; 
-
-
-UPDATE biblioteka
-SET naziv = 'Hadzim', adresa='Buzim', telefon='303030'
-WHERE id_biblioteka = 1 
-
-
-UPDATE kartica
-SET id_kartica='1', ime='Hamid',prezime='Khgfhhgfc', adresa='Visoko', datumd='24/7/2003', datumv='22/11/2022', naziv='Bruh', pisac='Eldar Alic' 
-WHERE id_biblioteka = 1 
-
-
-
-INSERT INTO biblioteka(id_biblioteka, Naziv, Adresa, Telefon) VALUES (3,'GDMK','Titina','3242341'); INSERT INTO kartica(id_kartica, Ime, Prezime, Adresa, datumd, datumv, Naziv, Pisac, id_biblioteka) VALUES (1,'Himzo','Djerozovic','Piskavica','24/2/2222','24.7.2003','Bruh','Eldar Alic',1)
-
-
-
+INSERT INTO kartica (id_kartica, ime, prezime, adresa, datumd, datumv, naziv, pisac, id_biblioteka) VALUES
+    (1, 'Amir', 'Hodzic', 'Zenica', '2025-10-01', '2025-10-15', 'Na Drini cuprija', 'Ivo Andric', 1),
+    (2, 'Lejla', 'Kovac', 'Visoko', '2025-10-03', '2025-10-17', 'Dervis i smrt', 'Mesa Selimovic', 2);
