@@ -4,7 +4,6 @@ A Java desktop application for keeping track of borrowed library books. It has a
 
 This is a **secondary school (high school) project**, published as it was written, and one of my first applications with a graphical interface and a database. The known issues are listed below instead of being hidden.
 
-![Application window](images/app.png)
 
 ## What it does
 
